@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Student</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #1f3c88, #39a0ed);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            width: 450px;
+            border-radius: 15px;
+            box-shadow: 0px 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #1f3c88;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+
+        button:hover {
+            background: #163172;
+        }
+
+        .method-box {
+            margin-top: 15px;
+        }
+
+        .back-btn {
+            background: gray;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Add New Student</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <input type="text" name="student_id" placeholder="Student ID" required>
+        <input type="text" name="student_name" placeholder="Student Name" required>
+
+        <div class="method-box">
+            <label>
+                <input type="radio" name="method" value="upload" checked onclick="toggleMethod()"> Upload Images
+            </label>
+
+            <label>
+                <input type="radio" name="method" value="capture" onclick="toggleMethod()"> Capture From Camera
+            </label>
+        </div>
+
+        <div id="uploadSection">
+            <input type="file" name="images" multiple>
+        </div>
+
+        <div id="captureSection" style="display:none;">
+            <button type="button" onclick="captureImages()">Capture 30 Images</button>
+            <p id="status"></p>
+        </div>
+
+        <button type="submit">Add Student & Train Model</button>
+    </form>
+
+    <button class="back-btn" onclick="window.location.href='/'">Back</button>
+</div>
+
+<script>
+function toggleMethod() {
+    const method = document.querySelector('input[name="method"]:checked').value;
+    document.getElementById("uploadSection").style.display =
+        method === "upload" ? "block" : "none";
+    document.getElementById("captureSection").style.display =
+        method === "capture" ? "block" : "none";
+}
+
+function captureImages() {
+    const id = document.querySelector('input[name="student_id"]').value;
+
+    if (!id) {
+        alert("Enter Student ID first");
+        return;
+    }
+
+    fetch(`/capture_images?id=${id}`)
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("status").innerText = data.message;
+        });
+}
+</script>
+
+</body>
+</html>
